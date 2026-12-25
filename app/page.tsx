@@ -1,6 +1,5 @@
 "use client"
 
-import { useState } from "react"
 import { ThemeProvider } from "@/contexts/theme-context"
 import { FinanceProvider } from "@/contexts/finance-context"
 import { Header } from "@/components/header"
@@ -12,8 +11,6 @@ import { TransactionList } from "@/components/transaction-list"
 import { AddTransactionForm } from "@/components/add-transaction-form"
 
 export default function Dashboard() {
-  const [showAddTransaction, setShowAddTransaction] = useState(false)
-
   return (
     <ThemeProvider>
       <FinanceProvider>
@@ -31,7 +28,7 @@ export default function Dashboard() {
 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
               <TransactionList />
-              <AddTransactionForm autoOpen={showAddTransaction} />
+              <AddTransactionForm />
             </div>
           </main>
         </div>

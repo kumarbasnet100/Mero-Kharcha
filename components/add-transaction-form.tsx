@@ -26,13 +26,9 @@ const categories = [
   "Other",
 ]
 
-interface AddTransactionFormProps {
-  autoOpen?: boolean
-}
-
-export function AddTransactionForm({ autoOpen = false }: AddTransactionFormProps) {
+export function AddTransactionForm() {
   const { addTransaction, transactions } = useFinance()
-  const [isOpen, setIsOpen] = useState(autoOpen)
+  const [isOpen, setIsOpen] = useState(false)
   const [formData, setFormData] = useState({
     amount: "",
     category: "",

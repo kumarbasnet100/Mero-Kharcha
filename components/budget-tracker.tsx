@@ -2,7 +2,7 @@
 
 import { useState } from "react"
 import { motion, AnimatePresence } from "framer-motion"
-import { AlertTriangle, CheckCircle, Plus, Edit2, Check, X } from "lucide-react"
+import { AlertTriangle, CheckCircle, Plus, Edit2, Check, X, Trash2 } from "lucide-react"
 import { useFinance } from "@/contexts/finance-context"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Progress } from "@/components/ui/progress"
@@ -24,7 +24,7 @@ const categories = [
 ]
 
 export function BudgetTracker() {
-  const { budgets, updateBudget, transactions } = useFinance()
+  const { budgets, updateBudget, deleteBudget, transactions } = useFinance()
   const [isAddingBudget, setIsAddingBudget] = useState(false)
   const [newBudget, setNewBudget] = useState({ category: "", limit: "" })
   const [editingBudget, setEditingBudget] = useState<string | null>(null)
@@ -37,7 +37,7 @@ export function BudgetTracker() {
   )
 
   const handleAddBudget = () => {
-    if (newBudget.category && newBudget.limit) {
+    if (newBudget.category && Number.parseFloat(newBudget.limit) > 0) {
       updateBudget(newBudget.category, Number.parseFloat(newBudget.limit))
       setNewBudget({ category: "", limit: "" })
       setIsAddingBudget(false)
@@ -209,6 +209,15 @@ export function BudgetTracker() {
                             className="h-8 w-8 p-0 text-gray-500 hover:text-gray-700 hover:bg-gray-100 dark:hover:bg-gray-800"
                           >
                             <Edit2 className="h-3 w-3" />
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            onClick={() => deleteBudget(budget.category)}
+                            className="h-8 w-8 p-0 text-red-500 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-900/20"
+                            aria-label={`Delete ${budget.category} budget`}
+                          >
+                            <Trash2 className="h-3 w-3" />
                           </Button>
                         </div>
                       )}

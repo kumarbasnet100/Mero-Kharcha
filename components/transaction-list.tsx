@@ -7,8 +7,6 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { TransactionsEmptyState } from "@/components/empty-states"
 
-type TransactionListProps = {}
-
 export function TransactionList() {
   const { filteredTransactions, deleteTransaction, transactions } = useFinance()
 

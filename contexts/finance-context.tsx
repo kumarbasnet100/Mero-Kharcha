@@ -24,6 +24,7 @@ interface FinanceContextType {
   addTransaction: (transaction: Omit<Transaction, "id">) => void
   deleteTransaction: (id: string) => void
   updateBudget: (category: string, limit: number) => void
+  deleteBudget: (category: string) => void
   selectedMonth: string
   setSelectedMonth: (month: string) => void
   selectedCategory: string
@@ -56,7 +57,8 @@ export function FinanceProvider({ children }: { children: React.ReactNode }) {
       }
 
       if (savedBudgets) {
-        setBudgets(JSON.parse(savedBudgets))
+        // Drop the zero-limit budgets that older versions created automatically
+        setBudgets(JSON.parse(savedBudgets).filter((budget: Budget) => budget.limit > 0))
       }
     } catch (error) {
       console.error("Error loading data from localStorage:", error)
@@ -94,19 +96,13 @@ export function FinanceProvider({ children }: { children: React.ReactNode }) {
     }
     setTransactions((prev) => [newTransaction, ...prev])
 
-    // Update budget spent amount
+    // Update budget spent amount, if this category has a budget
     if (transaction.type === "expense") {
-      setBudgets((prev) => {
-        const existingBudget = prev.find((budget) => budget.category === transaction.category)
-        if (existingBudget) {
-          return prev.map((budget) =>
-            budget.category === transaction.category ? { ...budget, spent: budget.spent + transaction.amount } : budget,
-          )
-        } else {
-          // Create new budget entry if it doesn't exist
-          return [...prev, { category: transaction.category, limit: 0, spent: transaction.amount }]
-        }
-      })
+      setBudgets((prev) =>
+        prev.map((budget) =>
+          budget.category === transaction.category ? { ...budget, spent: budget.spent + transaction.amount } : budget,
+        ),
+      )
     }
   }
 
@@ -139,6 +135,10 @@ export function FinanceProvider({ children }: { children: React.ReactNode }) {
     })
   }
 
+  const deleteBudget = (category: string) => {
+    setBudgets((prev) => prev.filter((b) => b.category !== category))
+  }
+
   const clearAllData = () => {
     setTransactions([])
     setBudgets([])
@@ -160,6 +160,7 @@ export function FinanceProvider({ children }: { children: React.ReactNode }) {
         addTransaction,
         deleteTransaction,
         updateBudget,
+        deleteBudget,
         selectedMonth,
         setSelectedMonth,
         selectedCategory,
